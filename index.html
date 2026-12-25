@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FFH4X. - Painel UI</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      user-select: none;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1b0a12 0%, #0a0a0d 60%, #050507 100%);
+      color: #f3f4f6;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    /* Botão flutuante para reabrir quando escondido */
+    #reopen-btn {
+      display: none;
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      background: linear-gradient(135deg, #e11d48, #9f1239);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(225, 29, 72, 0.55);
+      transition: transform 0.2s, box-shadow 0.2s;
+      z-index: 999;
+    }
+
+    #reopen-btn:hover {
+      transform: scale(1.06);
+      box-shadow: 0 0 28px rgba(225, 29, 72, 0.8);
+    }
+
+    /* Container principal do painel */
+    .panel {
+      width: 100%;
+      max-width: 390px;
+      background: rgba(18, 18, 24, 0.96);
+      border: 1px solid rgba(225, 29, 72, 0.55);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 25px rgba(225, 29, 72, 0.2);
+      overflow: hidden;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .panel.hidden {
+      display: none;
+    }
+
+    /* Cabeçalho */
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: linear-gradient(90deg, rgba(225, 29, 72, 0.22), rgba(18, 18, 24, 0.95));
+      border-bottom: 1px solid rgba(225, 29, 72, 0.35);
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      color: #fff;
+      text-shadow: 0 0 12px rgba(225, 29, 72, 0.8);
+    }
+
+    .brand span {
+      color: #f43f5e;
+    }
+
+    .hide-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f3f4f6;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .hide-btn:hover {
+      background: rgba(225, 29, 72, 0.25);
+      border-color: #f43f5e;
+    }
+
+    /* Abas */
+    .tabs {
+      display: flex;
+      background: #111116;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 11px 6px;
+      background: transparent;
+      border: none;
+      color: #9ca3af;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+    }
+
+    .tab-btn.active {
+      color: #fff;
+      border-bottom-color: #f43f5e;
+      background: rgba(225, 29, 72, 0.1);
+    }
+
+    /* Conteúdo */
+    .panel-body {
+      padding: 16px 18px;
+      max-height: 410px;
+      overflow-y: auto;
+    }
+
+    .panel-body::-webkit-scrollbar {
+      width: 5px;
+    }
+    .panel-body::-webkit-scrollbar-thumb {
+      background: #e11d48;
+      border-radius: 4px;
+    }
+
+    .tab-content {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-content.active {
+      display: flex;
+    }
+
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #f43f5e;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    /* Botões de alvo (Cabeça, Pescoço, Peito) */
+    .target-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .target-btn {
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #1a1a22;
+      color: #d1d5db;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .target-btn:hover {
+      border-color: rgba(244, 63, 94, 0.6);
+      color: #fff;
+    }
+
+    .target-btn.selected {
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      border-color: #fb7185;
+      color: #fff;
+      box-shadow: 0 0 14px rgba(225, 29, 72, 0.45);
+    }
+
+    /* Sliders */
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .slider-value {
+      color: #fb7185;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #2b2b36;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #f43f5e;
+      border: 2px solid #fff;
+      box-shadow: 0 0 10px rgba(244, 63, 94, 0.8);
+      cursor: pointer;
+    }
+
+    /* Chaves (Switches) */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider-switch {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #2b2b36;
+      transition: 0.25s;
+      border-radius: 999px;
+    }
+
+    .slider-switch::before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #fff;
+      transition: 0.25s;
+      border-radius: 50%;
+    }
+
+    .switch input:checked + .slider-switch {
+      background-color: #e11d48;
+      box-shadow: 0 0 10px rgba(225, 29, 72, 0.6);
+    }
+
+    .switch input:checked + .slider-switch::before {
+      transform: translateX(20px);
+    }
+
+    /* Rodapé / Botão Injetar */
+    .panel-footer {
+      padding: 14px 18px 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: #121218;
+    }
+
+    #inject-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #e11d48, #9f1239);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(225, 29, 72, 0.4);
+      transition: transform 0.15s, background 0.25s, box-shadow 0.25s;
+    }
+
+    #inject-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(225, 29, 72, 0.6);
+    }
+
+    #inject-btn.injecting {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      box-shadow: 0 6px 20px rgba(217, 119, 6, 0.4);
+      cursor: wait;
+    }
+
+    #inject-btn.success {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      box-shadow: 0 6px 20px rgba(22, 163, 74, 0.45);
+    }
+
+    .status-note {
+      text-align: center;
+      font-size: 11px;
+      color: #6b7280;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Botão flutuante para reabrir o painel -->
+  <button id="reopen-btn" type="button">FFH4X.</button>
+
+  <!-- Painel principal -->
+  <div class="panel" id="ffh4x-panel">
+    <div class="panel-header">
+      <div class="brand">FFH4X<span>.</span></div>
+      <button class="hide-btn" id="hide-panel-btn" type="button">Esconder Painel</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" type="button" data-tab="tab-aim">Mira</button>
+      <button class="tab-btn" type="button" data-tab="tab-sensi">Sensibilidade</button>
+      <button class="tab-btn" type="button" data-tab="tab-extra">Extras</button>
+    </div>
+
+    <div class="panel-body">
+      <!-- Aba 1: Mira -->
+      <div class="tab-content active" id="tab-aim">
+        <div class="section-title">Seleção de Alvo</div>
+        <div class="target-grid">
+          <button class="target-btn selected interactive-control" type="button" data-target="Cabeça">Cabeça</button>
+          <button class="target-btn interactive-control" type="button" data-target="Pescoço">Pescoço</button>
+          <button class="target-btn interactive-control" type="button" data-target="Peito">Peito</button>
+        </div>
+
+        <div class="section-title" style="margin-top: 6px;">Ajustes de Mira</div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Aimbot</span>
+            <span class="slider-value" id="val-aimbot">50%</span>
+          </div>
+          <input type="range" min="0" max="100" value="50" class="interactive-control" data-output="val-aimbot" data-suffix="%">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>FOV</span>
+            <span class="slider-value" id="val-fov">90</span>
+          </div>
+          <input type="range" min="10" max="360" value="90" class="interactive-control" data-output="val-fov" data-suffix="">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Puxada (Lock)</span>
+            <span class="slider-value" id="val-lock">65%</span>
+          </div>
+          <input type="range" min="0" max="100" value="65" class="interactive-control" data-output="val-lock" data-suffix="%">
+        </div>
+      </div>
+
+      <!-- Aba 2: Sensibilidade -->
+      <div class="tab-content" id="tab-sensi">
+        <div class="section-title">Sliders de Sensibilidade</div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Sensibilidade Geral</span>
+            <span class="slider-value" id="val-geral">100</span>
+          </div>
+          <input type="range" min="0" max="200" value="100" class="interactive-control" data-output="val-geral" data-suffix="">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Red Dot</span>
+            <span class="slider-value" id="val-reddot">95</span>
+          </div>
+          <input type="range" min="0" max="200" value="95" class="interactive-control" data-output="val-reddot" data-suffix="">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Mira 2x</span>
+            <span class="slider-value" id="val-2x">85</span>
+          </div>
+          <input type="range" min="0" max="200" value="85" class="interactive-control" data-output="val-2x" data-suffix="">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Mira 4x</span>
+            <span class="slider-value" id="val-4x">80</span>
+          </div>
+          <input type="range" min="0" max="200" value="80" class="interactive-control" data-output="val-4x" data-suffix="">
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>DPI Simulada</span>
+            <span class="slider-value" id="val-dpi">800</span>
+          </div>
+          <input type="range" min="300" max="1440" step="10" value="800" class="interactive-control" data-output="val-dpi" data-suffix="">
+        </div>
+      </div>
+
+      <!-- Aba 3: Extras -->
+      <div class="tab-content" id="tab-extra">
+        <div class="section-title">Funções Extras</div>
+
+        <div class="toggle-row">
+          <span>Estabilizar Mira</span>
+          <label class="switch">
+            <input type="checkbox" class="interactive-control">
+            <span class="slider-switch"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <span>Reduzir Recoil (Visual)</span>
+          <label class="switch">
+            <input type="checkbox" class="interactive-control">
+            <span class="slider-switch"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <span>Otimizar FPS</span>
+          <label class="switch">
+            <input type="checkbox" class="interactive-control">
+            <span class="slider-switch"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <span>Velocidade de Resposta</span>
+          <label class="switch">
+            <input type="checkbox" class="interactive-control">
+            <span class="slider-switch"></span>
+          </label>
+        </div>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Velocidade</span>
+            <span class="slider-value" id="val-speed">50%</span>
+          </div>
+          <input type="range" min="0" max="100" value="50" class="interactive-control" data-output="val-speed" data-suffix="%">
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-footer">
+      <button id="inject-btn" type="button">Injetar</button>
+      <div class="status-note">Simulação de interface visual (HTML/CSS/JS)</div>
+    </div>
+  </div>
+
+  <script>
+    const panel = document.getElementById('ffh4x-panel');
+    const hideBtn = document.getElementById('hide-panel-btn');
+    const reopenBtn = document.getElementById('reopen-btn');
+    const injectBtn = document.getElementById('inject-btn');
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+    const targetBtns = document.querySelectorAll('.target-btn');
+    const interactiveControls = document.querySelectorAll('.interactive-control');
+
+    let injectTimeout = null;
+
+    // Reseta o botão de injetar quando o usuário mexe em qualquer controle
+    function resetInjectButton() {
+      if (injectTimeout) {
+        clearTimeout(injectTimeout);
+        injectTimeout = null;
+      }
+      injectBtn.disabled = false;
+      injectBtn.classList.remove('injecting', 'success');
+      injectBtn.textContent = 'Injetar';
+    }
+
+    // Esconder / Mostrar painel
+    hideBtn.addEventListener('click', () => {
+      panel.classList.add('hidden');
+      reopenBtn.style.display = 'block';
+    });
+
+    reopenBtn.addEventListener('click', () => {
+      panel.classList.remove('hidden');
+      reopenBtn.style.display = 'none';
+    });
+
+    // Troca de abas
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        tabContents.forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Seleção dos botões Cabeça / Pescoço / Peito
+    targetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        targetBtns.forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        resetInjectButton();
+      });
+    });
+
+    // Atualiza valores dos sliders e reseta botão Injetar
+    document.querySelectorAll('input[type="range"]').forEach(slider => {
+      slider.addEventListener('input', () => {
+        const outputId = slider.dataset.output;
+        const suffix = slider.dataset.suffix || '';
+        document.getElementById(outputId).textContent = slider.value + suffix;
+        resetInjectButton();
+      });
+    });
+
+    // Reseta botão Injetar ao mexer em qualquer switch/checkbox
+    document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+      checkbox.addEventListener('change', () => {
+        resetInjectButton();
+      });
+    });
+
+    // Ação do botão Injetar (5 segundos)
+    injectBtn.addEventListener('click', () => {
+      if (injectBtn.disabled) return;
+
+      injectBtn.disabled = true;
+      injectBtn.classList.remove('success');
+      injectBtn.classList.add('injecting');
+      injectBtn.textContent = 'Injetando códigos...';
+
+      injectTimeout = setTimeout(() => {
+        injectBtn.classList.remove('injecting');
+        injectBtn.classList.add('success');
+        injectBtn.textContent = 'Códigos injetados com sucesso!';
+        injectBtn.disabled = false;
+        injectTimeout = null;
+      }, 5000);
+    });
+  </script>
+</body>
+</html>
+  
